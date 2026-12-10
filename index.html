@@ -45,7 +45,7 @@ button{cursor:pointer}
 <header class="top">
   <div>
     <span class="hand" id="hand">handverlesen &amp; oft besucht</span>
-    <h1 id="ttl">Meine Lokale <span>Wien</span></h1>
+    <div class="tline"><h1 id="ttl">Meine Lokale <span>Wien</span></h1><span class="hstamp" aria-hidden="true">Mahlzeit!</span></div>
     <p id="sum">Cafés und Restaurants, die ich mag</p>
   </div>
   <div class="segs"><div class="seg" role="group" aria-label="Liste">
@@ -83,6 +83,7 @@ button{cursor:pointer}
 .reset{border:0;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;font-weight:600;font-size:14px;min-height:40px;padding:0 6px}
 </style>
 <div class="bar">
+  <div class="bhand hand" aria-hidden="true">worauf hast du Lust?</div>
   <div class="search" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label class="sr" for="q">Gericht oder Lokal suchen</label><input id="q" type="search" placeholder="Gericht suchen, z. B. Tiramisu, Ramen, Eier …" autocomplete="off"><button class="clr" id="qx" aria-label="Suche leeren">×</button></div>
   <div class="chips" id="cats" aria-label="Kategorien"></div>
   <div class="sel">
@@ -307,6 +308,32 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .mi b{font-family:Anton,sans-serif;font-weight:400;font-size:19px;letter-spacing:.02em;padding-top:1px}
 .src{font-size:14.5px}
 .legend{font-size:14px;font-weight:600}
+/* Kopf & Filter: rauer, mehr Speisekarte */
+.top{padding-top:34px;background-color:var(--blue);background-image:radial-gradient(rgba(245,233,211,.13) 1.3px,transparent 1.8px);background-size:7px 7px;border-bottom:5px solid var(--tomato);box-shadow:0 5px 0 var(--sun),0 9px 0 var(--blue);margin-bottom:9px}
+.top .hand{transform:rotate(-4deg);margin-bottom:4px}
+.tline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.top h1{text-shadow:4px 4px 0 #15204d}
+.top h1 span{text-shadow:4px 4px 0 var(--tomato)}
+.hstamp{display:grid;place-items:center;padding:12px 18px;border-radius:50%;background:var(--sun);color:var(--blue);font:400 clamp(16px,2vw,20px) 'Permanent Marker',cursive;transform:rotate(-12deg);border:2.5px solid var(--blue);box-shadow:0 0 0 3px var(--sun),4px 5px 0 3px #15204d}
+.seg button{border-width:3px;box-shadow:3px 3px 0 #15204d;transition:transform .1s,box-shadow .1s}
+.seg button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #15204d}
+.seg button[aria-pressed=true]{box-shadow:3px 3px 0 #15204d}
+.top p{font-weight:600}
+.bar{border-bottom:3px solid var(--line);box-shadow:0 4px 0 var(--bg),0 6px 0 var(--line);margin-bottom:6px;padding-top:14px}
+.bhand{color:var(--sun);font-size:19px;transform:rotate(-2deg);transform-origin:left center;margin:0 0 -4px 4px}
+:root[data-theme=light] .bhand{color:var(--tomato)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .bhand{color:var(--tomato)}}
+.search input,.sel select,.dd summary{border-width:2.5px;border-radius:8px;box-shadow:4px 4px 0 var(--line)}
+.search input:focus{box-shadow:4px 4px 0 var(--tomato)}
+.chip{border-width:2.5px;box-shadow:3px 3px 0 var(--line)}
+.chip[aria-pressed=true]{box-shadow:3px 3px 0 var(--tomato)}
+.sel{gap:12px 10px}
+.sel label,.dd .ddl{font-family:'Permanent Marker',cursive;text-transform:none;letter-spacing:0;font-weight:400;font-size:16px;color:var(--sun)}
+:root[data-theme=light] .sel label,:root[data-theme=light] .dd .ddl{color:var(--blue)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .sel label,:root:not([data-theme=dark]) .dd .ddl{color:var(--blue)}}
+.sel label select{color:var(--ink);font-family:'Barlow Condensed',sans-serif}
+.reset{text-decoration-thickness:3px;text-underline-offset:4px;transform:rotate(-2deg)}
+@media(max-width:600px){.hstamp{position:absolute;right:14px;top:18px;padding:9px 13px;font-size:15px}.top{position:relative}}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
