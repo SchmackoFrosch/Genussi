@@ -6,6 +6,7 @@
 <title>Meine Lokale Wien</title>
 <meta name="claude:search" content="Persönlicher Lokalführer für Wien mit Cafés und Restaurants auf einem gezeichneten Stadtplan und in einer Liste. Man filtert nach eigenen Kategorien wie Frühstücken, draußen oder fein, nach Küche und danach, was gerade offen hat, und öffnet pro Lokal Öffnungszeiten und Speisekarte. Eine zweite Liste sammelt Empfehlungen aus Newslettern und YouTube-Videos, nach Quelle gekennzeichnet und sortierbar. Eine Suche findet einzelne Gerichte quer durch alle Speisekarten. Retro-italienisches Plakat-Design mit roten und gelben Nadeln, ähnlich einer persönlichen Google-Maps-Liste.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -109,7 +110,10 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;min
 #map{position:absolute;inset:0;z-index:0;background:var(--land)}
 .lpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px Archivo,sans-serif;background:var(--tomato);color:var(--cream);border:2.5px solid var(--cream);box-shadow:2px 2px 0 var(--blue);cursor:pointer}
 .lpin.rec{background:var(--sun);color:var(--blue)}.lpin.closed{background:var(--rosa);color:var(--blue)}.lpin.rec.closed{background:var(--cream);color:var(--blue);border-color:var(--sun)}.lpin.sel{background:var(--blue);color:var(--cream);transform:scale(1.15)}
-.leaflet-container{font:14px Inter,system-ui,sans-serif}.leaflet-control-zoom a{color:var(--blue)!important;font-weight:800}.leaflet-tile-pane{filter:sepia(.25) saturate(.85) brightness(1.02)}
+.leaflet-container{font:14px Inter,system-ui,sans-serif}.leaflet-control-zoom a{color:var(--blue)!important;font-weight:800}.leaflet-tile-pane{filter:url(#duo)}
+.lcl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 14px Archivo,sans-serif;background:var(--blue);color:var(--cream);border:3px solid var(--sun);box-shadow:3px 3px 0 var(--tomato);cursor:pointer}
+.marker-cluster-anim .leaflet-marker-icon{transition:transform .3s ease-out,opacity .3s ease-in}
+@media (prefers-reduced-motion:reduce){.marker-cluster-anim .leaflet-marker-icon{transition:none}}
 .zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:22px;font-weight:600;box-shadow:0 2px 6px #0002}
 .mlab{font-family:Archivo,sans-serif;font-weight:700;fill:var(--mute);letter-spacing:.02em;pointer-events:none}
@@ -263,7 +267,9 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;min
 .empty{color:var(--mute)}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.141 0.55 0.961"/><feFuncG type="table" tableValues="0.278 0.62 0.914"/><feFuncB type="table" tableValues="0.647 0.85 0.827"/></feComponentTransfer></filter></svg>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="data.js"></script>
 <script>
 {
@@ -388,14 +394,16 @@ function renderList(v){
 // Karte (Leaflet + OpenStreetMap)
 const map=L.map('map',{zoomControl:true}).setView([48.21,16.37],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'}).addTo(map);
-const layer=L.layerGroup().addTo(map);
+const layer=(L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:34,spiderfyOnMaxZoom:true,
+  iconCreateFunction:c=>L.divIcon({className:'',html:`<div class="lcl">${c.getChildCount()}</div>`,iconSize:[38,38],iconAnchor:[19,19]})}):L.layerGroup()).addTo(map);
 let curV=P;
 function pins(v){
-  layer.clearLayers();
+  layer.clearLayers();const ms=[];
   v.forEach(p=>{const o=state(p).open;
     const cls='lpin'+(p.rec?' rec':'')+(o?'':' closed')+(p.id===selId?' sel':'');
     const m=L.marker([p.lat,p.lon],{title:p.n,keyboard:true,icon:L.divIcon({className:'',html:`<div class="${cls}">${esc(p.no)}</div>`,iconSize:[30,30],iconAnchor:[15,15]})});
-    m.on('click',()=>open(p.id));layer.addLayer(m)});
+    m.on('click',()=>open(p.id));ms.push(m)});
+  layer.addLayers?layer.addLayers(ms):ms.forEach(x=>layer.addLayer(x));
 }
 function fit(v){if(!v.length)return;map.invalidateSize();map.fitBounds(L.latLngBounds(v.map(p=>[p.lat,p.lon])).pad(.15),{maxZoom:16})}
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
