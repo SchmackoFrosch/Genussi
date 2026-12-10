@@ -334,6 +334,24 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .sel label select{color:var(--ink);font-family:'Barlow Condensed',sans-serif}
 .reset{text-decoration-thickness:3px;text-underline-offset:4px;transform:rotate(-2deg)}
 
+/* Laufendes Schweinchen auf der Karte */
+.mpig{position:absolute;left:0;bottom:26px;z-index:3;width:104px;height:80px;pointer-events:none;opacity:0;transition:opacity .35s}
+.mpig.on{opacity:1}
+.mpig .fl{width:100%;height:100%;transition:transform .15s}
+.mpig.left .fl{transform:scaleX(-1)}
+.mpig svg{width:100%;height:100%;overflow:visible}
+.mpig .lg{transform-box:fill-box;transform-origin:50% 8%}
+.mpig.walk .la{animation:pstep .34s ease-in-out infinite alternate}
+.mpig.walk .lb{animation:pstep .34s ease-in-out infinite alternate-reverse}
+.mpig.walk .bd{animation:pbob .17s ease-in-out infinite alternate}
+.mpig.walk .stm{animation:psteam .6s ease-in-out infinite alternate}
+@keyframes pstep{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes pbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes psteam{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.mpig .zz{position:absolute;right:-8px;top:-22px;font:400 20px 'Permanent Marker',cursive;color:var(--cream);-webkit-text-stroke:1px #1b2a55;opacity:0;transform:rotate(-12deg);transition:opacity .3s}
+.mpig.sleep .zz{opacity:1}
+.mpig.sleep .eye{transform:scaleY(.15);transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.mpig{display:none}}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -523,6 +541,48 @@ function draw(){
     mks.push(new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(map))});
 }
 map.on('moveend',draw);
+// Laufendes Schweinchen: trabt mit, wenn die Karte bewegt wird
+const PIG=`<svg viewBox="0 0 124 94" aria-hidden="true"><g stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="62" cy="89" rx="40" ry="4.5" fill="#15204d" stroke="none" opacity=".45"/>
+<g class="lg lb"><rect x="40" y="58" width="12" height="26" rx="5" fill="#d93f7d"/><path d="M40 78h12v4a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z" fill="#4b2f3c"/></g>
+<g class="lg lb"><rect x="78" y="58" width="12" height="26" rx="5" fill="#d93f7d"/><path d="M78 78h12v4a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z" fill="#4b2f3c"/></g>
+<g class="bd">
+<path d="M22 44c-9-2-12-11-5-14 6-2 8 6 2 7" fill="none" stroke-width="6"/><path d="M22 44c-9-2-12-11-5-14 6-2 8 6 2 7" fill="none" stroke="#f0528f" stroke-width="2.5"/>
+<ellipse cx="60" cy="50" rx="40" ry="25" fill="#f0528f"/>
+<path d="M36 62c6 5 20 7 30 5M44 34c4-3 10-4 15-3" fill="none" stroke-width="1.6" opacity=".55"/>
+<g class="stm" fill="none" stroke="#F5E9D3" stroke-width="2.4"><path d="M54 18c-4-4 4-6 0-11"/><path d="M63 17c-4-4 4-6 0-11"/></g>
+<path d="M45 25h30a15 10 0 0 1-30 0z" fill="#F5E9D3"/><path d="M47 29h26" stroke="#E74732" stroke-width="2.5"/><path d="M68 23l9-12M71 23l9-11" stroke="#c99a52" stroke-width="2.2"/>
+<circle cx="96" cy="40" r="20" fill="#f0528f"/>
+<path d="M86 25l5-15 11 12z" fill="#d93f7d"/>
+<ellipse cx="112" cy="45" rx="8.5" ry="7.5" fill="#f77fb0"/><ellipse cx="110" cy="44" rx="1.4" ry="2.2" fill="#141414" stroke="none"/><ellipse cx="115" cy="44" rx="1.4" ry="2.2" fill="#141414" stroke="none"/>
+<ellipse class="eye" cx="100" cy="34" rx="2.6" ry="3.2" fill="#141414" stroke="none"/>
+<ellipse cx="97" cy="47" rx="4" ry="2.4" fill="#ff9cc4" stroke="none"/>
+</g>
+<g class="lg la"><rect x="30" y="58" width="12" height="26" rx="5" fill="#f0528f"/><path d="M30 78h12v4a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z" fill="#4b2f3c"/></g>
+<g class="lg la"><rect x="86" y="58" width="12" height="26" rx="5" fill="#f0528f"/><path d="M86 78h12v4a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z" fill="#4b2f3c"/></g>
+</g></svg>`;
+const pig=document.createElement('div');pig.className='mpig';pig.innerHTML=`<div class="fl">${PIG}</div><span class="zz">z z Z</span>`;
+$('map').parentNode.appendChild(pig);
+let pigX=null,pigPrev=null,pigT1=0,pigT2=0;
+map.on('move',e=>{
+  if(!e.originalEvent)return; // nur echte Bewegungen durch dich, nicht das automatische Einpassen
+  const W=$('map').clientWidth,c=map.getCenter();
+  if(pigX===null)pigX=W/2-52;
+  let dx=0;if(pigPrev){const p=map.project(pigPrev);dx=p.x-W/2}
+  pigPrev=c;
+  dx=Math.max(-14,Math.min(14,dx));
+  pigX+=dx===0?0:dx+Math.sign(dx)*1.5;
+  if(pigX>W+20)pigX=-110;if(pigX<-110)pigX=W+20;
+  if(dx<-.3)pig.classList.add('left');else if(dx>.3)pig.classList.remove('left');
+  pig.style.transform=`translateX(${pigX}px)`;
+  pig.classList.add('on','walk');pig.classList.remove('sleep');
+  clearTimeout(pigT1);clearTimeout(pigT2);
+});
+map.on('moveend',()=>{pigPrev=null;pig.classList.remove('walk');
+  clearTimeout(pigT1);clearTimeout(pigT2);
+  pigT1=setTimeout(()=>pig.classList.add('sleep'),900);
+  pigT2=setTimeout(()=>pig.classList.remove('on'),3400)});
+
 function pins(v){draw()}
 function fit(v){if(!v.length)return;map.resize();const b=new maplibregl.LngLatBounds();v.forEach(p=>b.extend([p.lon,p.lat]));
   map.fitBounds(b,{padding:{top:50,bottom:50,left:50,right:50},maxZoom:16,duration:0});draw()}

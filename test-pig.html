@@ -567,7 +567,7 @@ let pigX=null,pigPrev=null,pigT1=0,pigT2=0;
 map.on('move',e=>{
   if(!e.originalEvent)return; // nur echte Bewegungen durch dich, nicht das automatische Einpassen
   const W=$('map').clientWidth,c=map.getCenter();
-  if(pigX===null)pigX=W*.12;
+  if(pigX===null)pigX=W/2-52;
   let dx=0;if(pigPrev){const p=map.project(pigPrev);dx=p.x-W/2}
   pigPrev=c;
   dx=Math.max(-14,Math.min(14,dx));
