@@ -1,6 +1,6 @@
 # Meine Lokale Wien
 
-Persönlicher Lokalführer für Wien: Lieblings-Cafés und -Restaurants plus Empfehlungen (Falter-Newsletter, YouTube) auf einer OpenStreetMap-Karte und als Liste – mit Filtern, Gerichte-Suche und Speisekarten.
+Persönlicher Lokalführer für Wien: Lieblings-Cafés und -Restaurants plus Empfehlungen (Falter-Newsletter, YouTube) auf einer Comic-Karte (MapLibre + OpenFreeMap) und als Liste – mit Filtern, Gerichte-Suche und Speisekarten.
 
 ## Dateien
 
@@ -13,4 +13,4 @@ In `data.js` einen Eintrag nach dem Muster der bestehenden ergänzen. Empfehlung
 
 ## Hosting
 
-Statische Website ohne Build-Schritt – läuft auf Netlify, GitHub Pages oder jedem Webspace. Karte: © OpenStreetMap-Mitwirkende.
+Statische Website ohne Build-Schritt – läuft auf Netlify, GitHub Pages oder jedem Webspace. Karte: OpenFreeMap, © OpenMapTiles, Daten © OpenStreetMap-Mitwirkende.
