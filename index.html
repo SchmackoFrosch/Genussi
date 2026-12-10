@@ -335,7 +335,7 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .reset{text-decoration-thickness:3px;text-underline-offset:4px;transform:rotate(-2deg)}
 
 /* Laufendes Schweinchen auf der Karte */
-.mpig{position:absolute;left:0;bottom:26px;z-index:3;width:104px;height:80px;pointer-events:none;opacity:0;transition:opacity .35s}
+.mpig{position:absolute;left:0;top:0;z-index:3;width:104px;height:80px;pointer-events:none;opacity:0;transition:opacity .35s}
 .mpig.on{opacity:1}
 .mpig .fl{width:100%;height:100%;transition:transform .15s}
 .mpig.left .fl{transform:scaleX(-1)}
@@ -574,6 +574,8 @@ map.on('move',e=>{
   pigX+=dx===0?0:dx+Math.sign(dx)*1.5;
   if(pigX>W+20)pigX=-110;if(pigX<-110)pigX=W+20;
   if(dx<-.3)pig.classList.add('left');else if(dx>.3)pig.classList.remove('left');
+  const mr=$('map').getBoundingClientRect(),vb=Math.min(mr.bottom,innerHeight)-mr.top;
+  pig.style.top=Math.max(8,vb-104)+'px';
   pig.style.transform=`translateX(${pigX}px)`;
   pig.classList.add('on','walk');pig.classList.remove('sleep');
   clearTimeout(pigT1);clearTimeout(pigT2);
