@@ -44,8 +44,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div>
-    <span class="hand" id="hand">handverlesen &amp; oft besucht</span>
-    <div class="tline"><h1 id="ttl">Meine Lokale <span>Wien</span></h1><span class="hstamp" aria-hidden="true">Mahlzeit!</span></div>
+    <div class="tline"><h1 id="ttl">Meine Lokale <span>Wien</span></h1><img class="logo" src="logo-schwein.png" width="480" height="317" alt=""></div>
     <p id="sum">Cafés und Restaurants, die ich mag</p>
   </div>
   <div class="segs"><div class="seg" role="group" aria-label="Liste">
@@ -309,9 +308,10 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .src{font-size:14.5px}
 .legend{font-size:14px;font-weight:600}
 /* Kopf & Filter: rauer, mehr Speisekarte */
-.top{padding-top:34px;background-color:var(--blue);background-image:radial-gradient(rgba(245,233,211,.13) 1.3px,transparent 1.8px);background-size:7px 7px;border-bottom:5px solid var(--tomato);box-shadow:0 5px 0 var(--sun),0 9px 0 var(--blue);margin-bottom:9px}
+.top{padding-top:24px;background-color:var(--blue);background-image:radial-gradient(rgba(245,233,211,.13) 1.3px,transparent 1.8px);background-size:7px 7px;border-bottom:5px solid var(--tomato);box-shadow:0 5px 0 var(--sun),0 9px 0 var(--blue);margin-bottom:9px}
 .top .hand{transform:rotate(-4deg);margin-bottom:4px}
-.tline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.tline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.logo{height:clamp(72px,13vw,136px);width:auto;flex:none;margin:-14px 0 -18px;filter:drop-shadow(3px 3px 0 #15204d)}
 .top h1{text-shadow:4px 4px 0 #15204d}
 .top h1 span{text-shadow:4px 4px 0 var(--tomato)}
 .hstamp{display:grid;place-items:center;padding:12px 18px;border-radius:50%;background:var(--sun);color:var(--blue);font:400 clamp(16px,2vw,20px) 'Permanent Marker',cursive;transform:rotate(-12deg);border:2.5px solid var(--blue);box-shadow:0 0 0 3px var(--sun),4px 5px 0 3px #15204d}
@@ -333,7 +333,7 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .sel label,:root:not([data-theme=dark]) .dd .ddl{color:var(--blue)}}
 .sel label select{color:var(--ink);font-family:'Barlow Condensed',sans-serif}
 .reset{text-decoration-thickness:3px;text-underline-offset:4px;transform:rotate(-2deg)}
-@media(max-width:600px){.hstamp{position:absolute;right:14px;top:18px;padding:9px 13px;font-size:15px}.top{position:relative}}
+
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -585,7 +585,6 @@ $('vMap').onclick=()=>view('map');$('vList').onclick=()=>view('list');
 
 function toggleTried(id,on){if(on)store.tried[id]=true;else delete store.tried[id];save();chips();render(true)}
 function setMode(m){mode=m;F.src.clear();$('mMine').setAttribute('aria-pressed',m==='mine');$('mRec').setAttribute('aria-pressed',m==='rec');document.body.dataset.m=m;
-  $('hand').textContent=m==='rec'?'gesammelt, noch zu probieren':'handverlesen & oft besucht';
   $('ttl').innerHTML=m==='rec'?'Empfehlungen <span>Wien</span>':'Meine Lokale <span>Wien</span>';
   if(m==='rec'&&F.sort==='open'){F.sort='src';$('fS').value='src'}else if(m==='mine'&&(F.sort==='src'||F.sort==='date')){F.sort='open';$('fS').value='open'}
   try{localStorage.setItem(KEY+'.mode',m)}catch(e){};chips();render(false);requestAnimationFrame(()=>fit(curV.filter(p=>p.b<=9).length?curV.filter(p=>p.b<=9):curV))}
