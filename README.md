@@ -13,4 +13,4 @@ In `data.js` einen Eintrag nach dem Muster der bestehenden ergänzen. Empfehlung
 
 ## Hosting
 
-Statische Website ohne Build-Schritt – läuft auf Netlify, GitHub Pages oder jedem Webspace. Karte: © OpenStreetMap-Mitwirkende, © CARTO.
+Statische Website ohne Build-Schritt – läuft auf Netlify, GitHub Pages oder jedem Webspace. Karte: © OpenStreetMap-Mitwirkende.

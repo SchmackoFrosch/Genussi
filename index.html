@@ -109,7 +109,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;min
 #map{position:absolute;inset:0;z-index:0;background:var(--land)}
 .lpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px Archivo,sans-serif;background:var(--tomato);color:var(--cream);border:2.5px solid var(--cream);box-shadow:2px 2px 0 var(--blue);cursor:pointer}
 .lpin.rec{background:var(--sun);color:var(--blue)}.lpin.closed{background:var(--rosa);color:var(--blue)}.lpin.rec.closed{background:var(--cream);color:var(--blue);border-color:var(--sun)}.lpin.sel{background:var(--blue);color:var(--cream);transform:scale(1.15)}
-.leaflet-container{font:14px Inter,system-ui,sans-serif}.leaflet-control-zoom a{color:var(--blue)!important;font-weight:800}.leaflet-tile-pane{filter:sepia(.18) saturate(.9)}
+.leaflet-container{font:14px Inter,system-ui,sans-serif}.leaflet-control-zoom a{color:var(--blue)!important;font-weight:800}.leaflet-tile-pane{filter:sepia(.25) saturate(.85) brightness(1.02)}
 .zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:22px;font-weight:600;box-shadow:0 2px 6px #0002}
 .mlab{font-family:Archivo,sans-serif;font-weight:700;fill:var(--mute);letter-spacing:.02em;pointer-events:none}
@@ -385,9 +385,9 @@ function renderList(v){
   </article>`}).join(''):F.q?`<div class="empty">Kein Gericht und kein Lokal gefunden für „${esc(F.q)}“.<br><button class="reset" data-reset>Suche und Filter zurücksetzen</button></div>`:mode==='rec'&&!P.some(p=>!mine(p))?`<div class="empty">Alle Empfehlungen sind schon probiert und bei deinen Orten.</div>`:`<div class="empty">Kein Ort passt zu allen Filtern.<br><button class="reset" data-reset>Filter zurücksetzen</button></div>`;
 }
 
-// Karte (Leaflet + OpenStreetMap/CARTO)
+// Karte (Leaflet + OpenStreetMap)
 const map=L.map('map',{zoomControl:true}).setView([48.21,16.37],13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'}).addTo(map);
 const layer=L.layerGroup().addTo(map);
 let curV=P;
 function pins(v){
