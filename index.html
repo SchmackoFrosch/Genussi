@@ -357,6 +357,13 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .mpig.sleep .zz{opacity:1}
 .mpig.sleep .eye{transform:scaleY(.15);transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.mpig{display:none}}
+/* Karte als eingerahmtes Feld */
+.mapw{margin:16px 6px 22px max(2vw,14px);border:3px solid var(--line)!important;border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--line);background:var(--land)}
+.mapw #map{border-radius:13px}
+@media(min-width:901px){.mapw{top:calc(var(--barh,170px) + 16px);height:calc(100vh - var(--barh,170px) - 38px)}}
+@media(max-width:900px){.mapw{margin:12px 14px 18px;height:calc(100vh - 250px);border-width:3px!important}}
+.list{padding-top:18px}
+.legend{left:14px;bottom:14px}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
