@@ -374,6 +374,20 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 .sel label.ddx select option{background:var(--paper);color:var(--ink)}
 .ddx .ddl{font-family:'Permanent Marker',cursive;font-size:16px;color:var(--sun);white-space:nowrap}
 @media(max-width:600px){.sel label.ddx{flex-direction:row;align-items:center;gap:6px;padding:0 26px 0 10px}.sel label.ddx::after{right:10px}.dd summary{padding-left:10px}.ddx .ddl,.dd .ddl{font-size:15px}.sel label.ddx select{font-size:15px;text-overflow:ellipsis}}
+/* Dropdown-Listen: Kästchen links, Bezeichnung dahinter */
+.ddp{max-height:min(60vh,460px);overflow:auto;min-width:max(100%,220px)}
+.sel .ddp label,.ddp .opt{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;width:100%;min-height:44px;padding:4px 12px;border:0;border-radius:8px;background:none;text-align:left;font:400 17px/1.15 'Permanent Marker',cursive;color:var(--sun);text-transform:none;letter-spacing:0;cursor:pointer}
+.sel .ddp label:hover,.ddp .opt:hover{background:#ffffff12}
+.ddp input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:0;border:2.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.ddp input[type=checkbox]:checked{background:var(--tomato) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23F5E9D3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--cream)}
+.ddp .rd{flex:none;width:22px;height:22px;border:2.5px solid var(--line);border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.ddp .opt[aria-selected=true] .rd{border-color:var(--cream);background:var(--tomato)}
+.ddp .opt[aria-selected=true] .rd::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--cream)}
+.ddp .opt[aria-selected=true]{color:var(--cream)}
+.ddp .clr2{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--cream);opacity:.8}
+.sdd summary b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.dd summary .ddl{flex:none}
+@media(max-width:600px){.sel>.dd:nth-child(even) .ddp{left:auto;right:0}.sdd summary{padding-left:10px}}
 @media(max-width:600px){.tline{flex-wrap:nowrap;align-items:center;justify-content:space-between}.top h1{font-size:clamp(34px,11vw,46px)}.logo{height:clamp(58px,19vw,84px);margin:-8px -6px -8px 0}}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
@@ -696,7 +710,25 @@ function setMode(m){mode=m;F.src.clear();$('mMine').setAttribute('aria-pressed',
   try{localStorage.setItem(KEY+'.mode',m)}catch(e){};chips();opts();render(false);requestAnimationFrame(()=>fit(curV.filter(p=>p.b<=9).length?curV.filter(p=>p.b<=9):curV))}
 $('mMine').onclick=()=>setMode('mine');$('mRec').onclick=()=>setMode('rec');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',document.querySelector('.bar').offsetHeight+'px')).observe(document.querySelector('.bar'));
-function render(refit){curV=visible();renderList(curV);if(refit)fit(curV.length?curV:P);else pins(curV)}
+// Küche, Bezirk, Sortieren: eigene Dropdowns im Stil von „Kategorie“ (das echte <select> bleibt unsichtbar im Hintergrund)
+const SDD=[];
+['fK','fB','fS'].forEach(id=>{
+  const sel=$(id),lab=sel.closest('label'),name=lab.querySelector('.ddl').textContent;
+  const d=document.createElement('details');d.className='dd sdd';
+  d.innerHTML=`<summary><span class="ddl">${esc(name)}</span> <b></b></summary><div class="ddp" role="listbox" aria-label="${esc(name)}"></div>`;
+  lab.replaceWith(d);sel.hidden=true;d.appendChild(sel);
+  const sum=d.querySelector('b'),pan=d.querySelector('.ddp');
+  const okOpt=o=>!(id==='fS'&&mode!=='rec'&&(o.value==='src'||o.value==='date'));
+  const sync=()=>{const o=sel.options[sel.selectedIndex];sum.textContent=o?o.textContent:'Alle'};
+  const build=()=>{pan.innerHTML=[...sel.options].filter(okOpt).map(o=>`<button type="button" class="opt" role="option" data-v="${esc(o.value)}" aria-selected="${o.value===sel.value}"><span class="rd"></span>${esc(o.textContent)}</button>`).join('')};
+  d.addEventListener('toggle',()=>{if(d.open){build();document.querySelectorAll('.dd[open]').forEach(x=>{if(x!==d)x.open=false})}});
+  pan.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));sync();d.open=false});
+  SDD.push(sync);sync();
+});
+var syncDD=()=>SDD.forEach(f=>f());
+document.addEventListener('click',e=>{document.querySelectorAll('.sdd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+$('catdd').addEventListener('toggle',()=>{if($('catdd').open)document.querySelectorAll('.sdd[open]').forEach(x=>x.open=false)});
+function render(refit){curV=visible();renderList(curV);if(refit)fit(curV.length?curV:P);else pins(curV);if(typeof syncDD==='function')syncDD()}
 let v0='map';try{v0=localStorage.getItem(KEY+'.view')||'map'}catch(e){}
 document.body.dataset.v=v0;$('vMap').setAttribute('aria-pressed',v0==='map');$('vList').setAttribute('aria-pressed',v0==='list');
 let m0='mine';try{m0=localStorage.getItem(KEY+'.mode')||'mine'}catch(e){}
