@@ -88,9 +88,9 @@ button{cursor:pointer}
   <div class="chips" id="cats" aria-label="Kategorien"></div>
   <div class="sel">
     <details class="dd" id="catdd"><summary><span class="ddl">Kategorie</span> <b id="catsum">Alle</b></summary><div class="ddp" id="catlist" role="group" aria-label="Kategorien"></div></details>
-    <label>Küche <select id="fK"></select></label>
-    <label>Bezirk <select id="fB"></select></label>
-    <label>Sortieren <select id="fS">
+    <label class="ddx"><span class="ddl">Küche</span><select id="fK"></select></label>
+    <label class="ddx"><span class="ddl">Bezirk</span><select id="fB"></select></label>
+    <label class="ddx"><span class="ddl">Sortieren</span><select id="fS">
       <option value="open">Jetzt offen zuerst</option>
       <option value="name">Name A–Z</option>
       <option value="late">Hat am längsten offen</option>
@@ -365,6 +365,15 @@ h1,h2,h3,.seg button,.chip,.links a,.tried,.badge,.num,.lpin,.lcl,.reset,.panel 
 @media(max-width:900px){.mapw{margin:12px 14px 18px;height:calc(100vh - 250px);border-width:3px!important}}
 .list{padding-top:18px}
 .legend{left:14px;bottom:14px}
+/* Alle Auswahlfelder im Stil von „Kategorie“ */
+.sel label.ddx{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 32px 0 12px;border:2.5px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:4px 4px 0 var(--line);cursor:pointer}
+.sel label.ddx:focus-within{border-color:var(--tomato)}
+.sel label.ddx::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.dd summary::after{border-color:var(--ink)}
+.sel label.ddx select{-webkit-appearance:none;appearance:none;flex:1;min-width:0;min-height:36px;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0;font:600 16px 'Barlow Condensed',sans-serif;color:var(--ink);cursor:pointer;outline:none}
+.sel label.ddx select option{background:var(--paper);color:var(--ink)}
+.ddx .ddl{font-family:'Permanent Marker',cursive;font-size:16px;color:var(--sun);white-space:nowrap}
+@media(max-width:600px){.sel label.ddx{flex-direction:row;align-items:center;gap:6px;padding:0 26px 0 10px}.sel label.ddx::after{right:10px}.dd summary{padding-left:10px}.ddx .ddl,.dd .ddl{font-size:15px}.sel label.ddx select{font-size:15px;text-overflow:ellipsis}}
 @media(max-width:600px){.tline{flex-wrap:nowrap;align-items:center;justify-content:space-between}.top h1{font-size:clamp(34px,11vw,46px)}.logo{height:clamp(58px,19vw,84px);margin:-8px -6px -8px 0}}
 @media(max-width:600px){.bar{position:static}.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sel label{flex-direction:column;align-items:stretch;gap:2px}.sel select,.dd summary{width:100%}.dd{align-self:end}.reset{grid-column:1/-1;justify-self:start}}
 </style>
