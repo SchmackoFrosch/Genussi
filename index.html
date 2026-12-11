@@ -426,10 +426,23 @@ const dishes=p=>p.menu.s.flatMap(([sec,items])=>items.map(([n,d,pr])=>({n,d,pr})
 function hits(p){if(!F.q)return [];const q=norm(F.q);return dishes(p).filter(x=>norm(x.n+' '+x.d).includes(q))}
 function placeHit(p){const q=norm(F.q);return norm(p.n+' '+p.k+' '+p.a).includes(q)}
 function mark(t){const s=String(t);if(!F.q)return esc(s);const q=norm(F.q),n=norm(s);const i=n.indexOf(q);if(i<0||n.length!==s.length)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
-const kitchens=[...new Set(P.map(p=>p.k))].sort((a,b)=>a.localeCompare(b,'de'));
-const bez=[...new Set(P.map(p=>p.b))].sort((a,b)=>a-b);
-$('fK').innerHTML='<option value="">Alle</option>'+kitchens.map(k=>`<option>${esc(k)}</option>`).join('');
-$('fB').innerHTML='<option value="">Alle</option>'+bez.map(b=>`<option value="${b}">${b}. Bezirk</option>`).join('');
+// Filter-Auswahl nur aus den Lokalen der aktuellen Liste (Meine Orte bzw. Empfehlungen)
+const pool=()=>P.filter(p=>mode==='rec'?!mine(p):mine(p));
+let curCats=CATS;
+function opts(){
+  const L=pool();
+  const kitchens=[...new Set(L.map(p=>p.k))].sort((a,b)=>a.localeCompare(b,'de'));
+  const bez=[...new Set(L.map(p=>p.b))].sort((a,b)=>a-b);
+  if(F.k&&!kitchens.includes(F.k))F.k='';
+  if(F.b&&!bez.includes(+F.b))F.b='';
+  $('fK').innerHTML='<option value="">Alle</option>'+kitchens.map(k=>`<option>${esc(k)}</option>`).join('');
+  $('fB').innerHTML='<option value="">Alle</option>'+bez.map(b=>`<option value="${b}">${b}. Bezirk</option>`).join('');
+  $('fK').value=F.k||'';$('fB').value=F.b||'';
+  const have=new Set(L.flatMap(p=>p.c||[]));
+  curCats=CATS.filter(c=>have.has(c));
+  [...F.cats].forEach(c=>{if(!have.has(c))F.cats.delete(c)});
+  catUI();
+}
 function chips(){
   const srcs=mode==='rec'?[...new Set(P.filter(p=>p.rec&&!store.tried[p.id]).map(p=>p.rec.src))]:[];
   $('cats').innerHTML=srcs.map(s=>`<button class="chip srcchip s-${s}" data-s="${s}" aria-pressed="${F.src.has(s)}">${esc(SRC[s].l)}</button>`).join('')
@@ -438,7 +451,7 @@ function chips(){
 }
 F.fav=false;chips();
 function catUI(){
-  $('catlist').innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${esc(c)}"${F.cats.has(c)?' checked':''}> ${esc(c)}</label>`).join('')+`<button class="clr2" type="button" id="catclr">Auswahl aufheben</button>`;
+  $('catlist').innerHTML=curCats.map(c=>`<label><input type="checkbox" value="${esc(c)}"${F.cats.has(c)?' checked':''}> ${esc(c)}</label>`).join('')+`<button class="clr2" type="button" id="catclr">Auswahl aufheben</button>`;
   $('catsum').textContent=F.cats.size===0?'Alle':F.cats.size===1?[...F.cats][0]:[...F.cats][0]+' +'+(F.cats.size-1);
 }
 catUI();
@@ -676,11 +689,11 @@ $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.
 function view(v){document.body.dataset.v=v;$('vMap').setAttribute('aria-pressed',v==='map');$('vList').setAttribute('aria-pressed',v==='list');try{localStorage.setItem(KEY+'.view',v)}catch(e){};if(v==='map')requestAnimationFrame(()=>fit(curV.filter(p=>p.b<=9).length?curV.filter(p=>p.b<=9):curV))}
 $('vMap').onclick=()=>view('map');$('vList').onclick=()=>view('list');
 
-function toggleTried(id,on){if(on)store.tried[id]=true;else delete store.tried[id];save();chips();render(true)}
+function toggleTried(id,on){if(on)store.tried[id]=true;else delete store.tried[id];save();chips();opts();render(true)}
 function setMode(m){mode=m;F.src.clear();$('mMine').setAttribute('aria-pressed',m==='mine');$('mRec').setAttribute('aria-pressed',m==='rec');document.body.dataset.m=m;
   $('ttl').innerHTML=m==='rec'?'Empfehlungen <span>Wien</span>':'Meine Lokale <span>Wien</span>';
   if(m==='rec'&&F.sort==='open'){F.sort='src';$('fS').value='src'}else if(m==='mine'&&(F.sort==='src'||F.sort==='date')){F.sort='open';$('fS').value='open'}
-  try{localStorage.setItem(KEY+'.mode',m)}catch(e){};chips();render(false);requestAnimationFrame(()=>fit(curV.filter(p=>p.b<=9).length?curV.filter(p=>p.b<=9):curV))}
+  try{localStorage.setItem(KEY+'.mode',m)}catch(e){};chips();opts();render(false);requestAnimationFrame(()=>fit(curV.filter(p=>p.b<=9).length?curV.filter(p=>p.b<=9):curV))}
 $('mMine').onclick=()=>setMode('mine');$('mRec').onclick=()=>setMode('rec');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',document.querySelector('.bar').offsetHeight+'px')).observe(document.querySelector('.bar'));
 function render(refit){curV=visible();renderList(curV);if(refit)fit(curV.length?curV:P);else pins(curV)}
