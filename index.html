@@ -377,7 +377,7 @@ const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const all=(t)=>Array(7).fill(t);
 // Öffnungszeiten je Tag Mo..So, null = geschlossen. Stand: Dezember 2026, Feiertage meist geschlossen.
 const P=window.PLACES;
-const SRC={falter:{l:'Falter-Newsletter',s:'Falter'},youtube:{l:'YouTube',s:'YouTube'},freunde:{l:'Freunde',s:'Freunde'}};
+const SRC={falter:{l:'Falter-Newsletter',s:'Falter'},youtube:{l:'Lukas Mraz',s:'Lukas Mraz'},freunde:{l:'Freunde',s:'Freunde'}};
 {let i=0,j=0;P.forEach(p=>{p.no=p.rec?String.fromCharCode(65+j++):String(++i);if(!p.menu)p.menu={st:'Noch keine Speisekarte erfasst',s:[]}})}
 
 const KEY='wienlokale.v1';
@@ -471,7 +471,7 @@ const ICO={
 
  play:'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><rect x="6" y="9" width="20" height="14" rx="4"/><path d="M14 13v6l5-3z"/></svg>',
  people:'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><circle cx="12.5" cy="12.5" r="3.4"/><circle cx="21" cy="13.5" r="2.7"/><path d="M6 25c.4-3.7 3-5.7 6.5-5.7s6.1 2 6.5 5.7M19.5 19.6c3.3-.4 5.8 1.3 6.3 4.8"/></svg>'};
-const icoFor=r=>r.icon||(r.src==='falter'?'news':r.src==='freunde'?'people':/Mraz/.test(r.ref)?'chef':'play');
+const icoFor=r=>r.icon||(r.src==='falter'?'news':r.src==='freunde'?'people':r.src==='youtube'?'chef':'play');
 const fdate=d=>{const[y,m,t]=d.split('-');return `${+t}.${+m}.${y}`};
 let selId=null;
 
