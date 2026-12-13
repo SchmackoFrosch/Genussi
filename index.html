@@ -653,6 +653,7 @@ new ResizeObserver(()=>map.resize()).observe($('map'));
 
 // Detail
 function open(id){
+  try{const _p=P.find(x=>x.id===id);if(_p&&window.goatcounter&&goatcounter.count)goatcounter.count({path:'lokal/'+id,title:_p.n,event:true})}catch(e){}
   const p=P.find(x=>x.id===id);if(!p)return;selId=id;const s=state(p),t=now().d;
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+', '+p.a+', Wien');
   $('panel').innerHTML=`
@@ -739,5 +740,7 @@ setMode(m0);
 setInterval(()=>render(false),60000);
 }
 </script>
+<!-- Besucherstatistik (GoatCounter, ohne Cookies) -->
+<script data-goatcounter="https://genussi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
