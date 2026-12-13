@@ -665,7 +665,7 @@ function open(id){
   $('panel').innerHTML=`
   <div class="ph"><div>${p.rec?`<span class="hand">Tipp von ${esc(SRC[p.rec.src].s)}</span>`:store.fav[p.id]?'<span class="hand">Liebling!</span>':''}<h2 id="dName">${esc(p.n)}</h2><div class="meta">${esc(p.k)} · ${euro(p.pr)} · ${p.b}. Bezirk, ${esc(p.a)}</div>
   <div class="st ${s.open?'o':'c'}">${esc(s.txt)}</div></div><button class="x" id="close" aria-label="Schließen">×</button></div>
-  ${p.rec?`<div class="srcbox"><span class="badge s-${p.rec.src}">${esc(SRC[p.rec.src].l)}</span><div>${esc(p.rec.ref)} · ${fdate(p.rec.date)}<br><a href="${esc(p.rec.url)}" target="_blank" rel="noopener">${p.rec.src==='youtube'?'Video an der Stelle öffnen':p.rec.src==='falter'?'Newsletter in Gmail öffnen':'Quelle öffnen'}</a></div>${!mine(p)?`<button class="tried" data-tried="${p.id}">✓ Probiert – zu meinen Orten</button>`:`<button class="tried un" data-untried="${p.id}">Zurück zu den Empfehlungen</button>`}</div>`:''}
+  ${p.rec?`<div class="srcbox"><span class="badge s-${p.rec.src}">${esc(SRC[p.rec.src].l)}</span><div>${esc(p.rec.ref)} · ${fdate(p.rec.date)}${p.rec.url?`<br><a href="${esc(p.rec.url)}" target="_blank" rel="noopener">${p.rec.src==='youtube'?'Video an der Stelle öffnen':p.rec.src==='falter'?'Newsletter in Gmail öffnen':'Quelle öffnen'}</a>`:''}</div>${!mine(p)?`<button class="tried" data-tried="${p.id}">✓ Probiert – zu meinen Orten</button>`:`<button class="tried un" data-untried="${p.id}">Zurück zu den Empfehlungen</button>`}</div>`:''}
   <p class="desc">${esc(p.d)}</p>
   <div class="tags" style="grid-column:auto">${p.c.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>
   <div class="links"><a class="p" href="${maps}" target="_blank" rel="noopener">Route / Google Maps</a>
